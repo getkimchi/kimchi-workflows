@@ -85,7 +85,7 @@
  */
 import { existsSync, mkdirSync } from "node:fs"
 import path from "node:path"
-import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent"
+import { type ExtensionAPI, type ExtensionCommandContext, parseArgs } from "@earendil-works/pi-coding-agent"
 import { getKeybindings } from "@earendil-works/pi-tui"
 import type { StepSubmissionIdentity } from "../engine/output-tools.ts"
 import type { AgentRequest, AgentSession, AgentTurn, AgentTurnOptions, ConversationMessage } from "../engine/types.ts"
@@ -627,6 +627,7 @@ function backgroundSession(
 			// bypasses every Kimchi permission check for the subprocess worker; an in-process step keeps the
 			// parent session's permission posture.
 			const session = sessionPath(sessionsDir, request)
+			const parent = parseArgs(process.argv.slice(2))
 			// Claimed before anything is spawned, released once the child is gone — see `liveResumeFiles`.
 			const releaseResumeFile = claimResumeFile(session, request)
 			const args = [
@@ -637,6 +638,8 @@ function backgroundSession(
 				session,
 				"--name",
 				stepSessionName(request.workflowName, request.path, request.runId),
+				...(parent.noSkills ? ["--no-skills"] : []),
+				...(parent.skills ?? []).flatMap((skill) => ["--skill", skill]),
 				...(request.outputSchema ? inheritedExtensionArgs() : []),
 			]
 			if (request.model) {

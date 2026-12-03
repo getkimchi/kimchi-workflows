@@ -306,4 +306,18 @@ describe("the background bridge hands the contract to the child", () => {
 			process.argv = argv
 		}
 	})
+
+	it("keeps the parent's skill selection for background and isolated steps", async () => {
+		const argv = process.argv
+		const selection = ["--no-skills", "--skill", "/skills/first", "--skill", "/path with spaces/second"]
+		process.argv = ["node", "pi", ...selection, "--system-prompt", "--skill", "prompt text"]
+		try {
+			for (const request of [{ background: true }, { isolated: true, outputSchema }]) {
+				const call = await spawnStep({ stepName: "child", ...request })
+				expect(call?.args.slice(call.args.indexOf("--no-skills"))).toEqual(selection)
+			}
+		} finally {
+			process.argv = argv
+		}
+	})
 })
