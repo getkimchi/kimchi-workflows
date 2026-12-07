@@ -663,8 +663,11 @@ function backgroundSession(
 						identity: { runId: request.runId, path: request.path, attempt: request.attempt },
 					})
 				: undefined
+			// Out-of-session workers neither recall nor capture persistent user memory.
+			// Shared-session steps remain governed by their real user session instead.
 			const env: NodeJS.ProcessEnv = {
 				KIMCHI_PERMISSIONS: "yolo",
+				KIMCHI_MEMORY: "off",
 				...(handoff ? { [STEP_OUTPUT_TOOLS_ENV]: handoff } : {}),
 			}
 

@@ -400,6 +400,7 @@ describe("createPiAgentBridge in-session safety (spec §2.2): two concurrent tur
 		await startAgent(agentRequest({ stepName: "fan", isolated: true })).sendAndAwaitEnd("go")
 
 		expect(calls).toHaveLength(2) // both routed to the subprocess path
+		expect(calls.every((call) => call.env?.KIMCHI_MEMORY === "off")).toBe(true)
 		expect(sentMessages).toEqual([]) // neither ever called `pi.sendUserMessage`
 	})
 })

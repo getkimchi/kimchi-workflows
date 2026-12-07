@@ -66,6 +66,15 @@ describe("createPiAgentBridge background requests (spec §2.2): a real subproces
 		expect(calls[0]?.child.stdin.writableEnded).toBe(true)
 	})
 
+	it("opts the out-of-session worker out of persistent memory", async () => {
+		const { spawn, calls } = scriptedSubagent(assistantLine("ok", 1))
+		const startAgent = createPiAgentBridge(noopPi, fixedResolver, spawn)(fakeModelRegistry(), sessionsDir)
+
+		await startAgent(agentRequest({ stepName: "bg", background: true })).sendAndAwaitEnd("go")
+
+		expect(calls[0]?.env).toMatchObject({ KIMCHI_PERMISSIONS: "yolo", KIMCHI_MEMORY: "off" })
+	})
+
 	it("passes a resolved --model before the (now argv-absent) prompt", async () => {
 		const { spawn, calls } = scriptedSubagent(assistantLine("ok", 1))
 		const startAgent = createPiAgentBridge(
