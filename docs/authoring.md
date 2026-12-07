@@ -39,7 +39,12 @@ export default createWorkflow({ name: "hello" }).then(greet).commit()
 
 Agent steps can use the harness's registered tools in either execution mode. By default an agent step shares the
 current session. `background: true` gives it an isolated subprocess and context window; use the mode whose context
-and lifecycle fit the work rather than treating background execution as a tool-access switch.
+and lifecycle fit the work rather than treating background execution as a tool-access switch. Statically isolated
+steps (for example concurrent parallel work) use the same subprocess path, not a second user session.
+
+Those isolated subprocesses run with `KIMCHI_MEMORY=off`: they neither recall persistent user memory nor capture
+their own transcripts. Shared-session steps and eligible in-process Agent workers remain governed by the parent
+session's memory settings.
 
 ## Data flow
 
